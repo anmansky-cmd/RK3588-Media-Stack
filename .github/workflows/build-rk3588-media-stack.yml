@@ -278,12 +278,12 @@ jobs:
       - name: Build MPV (system prefix + wrapper script for /opt Mesa)
         run: |
           rm -rf /tmp/mpv
-          git clone --depth 1 --branch v0.40.0 https://github.com/mpv-player/mpv.git /tmp/mpv
+          git clone --depth 1 --branch v0.42.0 https://github.com/mpv-player/mpv.git /tmp/mpv
           cd /tmp/mpv
           curl -fL --retry 3 "https://github.com/mpv-player/mpv/pull/14690.patch" -o /tmp/pr14690.patch
           git apply -v /tmp/pr14690.patch
           cd "$OLDPWD"
-          MPV_BASE="0.40.0"
+          MPV_BASE="0.42.0"
           MPV_HASH=$(git -C /tmp/mpv rev-parse --short HEAD | tr -d '[:space:]')
           MPV_VER="${MPV_BASE}+git${MPV_HASH}"
           PKG_DIR=/tmp/pkg-mpv
