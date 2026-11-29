@@ -94,7 +94,7 @@ jobs:
           mkdir -p $SYSROOT $DEB_OUT
           mmdebstrap --arch=arm64 --variant=minbase \
             --components=main,universe \
-            --include=libc6-dev,libstd-rust-dev,libdrm-dev,libdisplay-info-dev,libudev-dev,libwayland-dev,libwayland-egl-backend-dev,libx11-dev,libxext-dev,libxfixes-dev,libxpresent-dev,libxcb-glx0-dev,libxcb-shm0-dev,libx11-xcb-dev,libxcb-dri2-0-dev,libxcb-dri3-dev,libxcb-present-dev,libxshmfence-dev,libxxf86vm-dev,libxrandr-dev,libelf-dev,libexpat1-dev,zlib1g-dev,libzstd-dev,libass-dev,libfreetype-dev,libfontconfig-dev,libfribidi-dev,libharfbuzz-dev,libplacebo-dev,libvulkan-dev,libpulse-dev,libasound2-dev,libpipewire-0.3-dev,libsdl2-dev,libluajit-5.1-dev,wayland-protocols,libgnutls28-dev,libogg-dev,libvorbis-dev,libtheora-dev,libfdk-aac-dev \
+            --include=libc6-dev,libstd-rust-dev,libdrm-dev,libdisplay-info-dev,libudev-dev,libwayland-dev,libwayland-egl-backend-dev,libx11-dev,libxext-dev,libxfixes-dev,libxpresent-dev,libxcb-glx0-dev,libxcb-shm0-dev,libx11-xcb-dev,libxcb-dri2-0-dev,libxcb-dri3-dev,libxcb-present-dev,libxshmfence-dev,libxxf86vm-dev,libxrandr-dev,libelf-dev,libexpat1-dev,zlib1g-dev,libzstd-dev,libass-dev,libfreetype-dev,libfontconfig-dev,libfribidi-dev,libharfbuzz-dev,libplacebo-dev,libvulkan-dev,libpulse-dev,libasound2-dev,libpipewire-0.3-dev,libsdl2-dev,libluajit-5.1-dev,wayland-protocols,libgnutls28-dev,libogg-dev,libvorbis-dev,libtheora-dev,libfdk-aac-dev,libopus-dev \
             $UBUNTU_CODENAME $SYSROOT http://ports.ubuntu.com/ubuntu-ports
           find $SYSROOT -lname '/*' -exec sh -c 'ln -snf "$SYSROOT$(readlink "$1")" "$1"' _ {} \;
           HOST_RUSTLIB="$(rustc --print sysroot)/lib/rustlib"
@@ -208,19 +208,6 @@ jobs:
           rm -rf /tmp/ffmpeg
           git clone --depth 1 --branch v4l2request-v3 https://code.ffmpeg.org/Kwiboo/FFmpeg.git /tmp/ffmpeg || \
             git clone --depth 1 https://code.ffmpeg.org/Kwiboo/FFmpeg.git /tmp/ffmpeg
-          PATCH_DIR="$GITHUB_WORKSPACE/patches"
-          if [ -d "$PATCH_DIR" ]; then
-            for patch in "$PATCH_DIR"/*.patch "$PATCH_DIR"/*.diff; do
-              [ -e "$patch" ] || continue
-              echo "Checking patch: $(basename "$patch")"
-              if git -C /tmp/ffmpeg apply --check --forward "$patch" 2>/dev/null; then
-               echo "Applying patch: $(basename "$patch")"
-                git -C /tmp/ffmpeg apply --verbose "$patch"
-              else
-                echo "Skipping patch (already applied or not applicable): $(basename "$patch")"
-              fi
-            done
-          fi
       
           FF_BASE=$(cat /tmp/ffmpeg/RELEASE 2>/dev/null | tr -d '[:space:]' | sed 's/[^0-9.].*//;s/\.*$//')
           [ -z "$FF_BASE" ] && FF_BASE="8.0"
@@ -266,6 +253,7 @@ jobs:
             --enable-libvorbis \
             --enable-libtheora \
             --enable-libfdk-aac \
+            --enable-libopus \
             --enable-vulkan \
             --enable-network \
             --enable-protocol=https,http,tls,tcp,hls,crypto \
