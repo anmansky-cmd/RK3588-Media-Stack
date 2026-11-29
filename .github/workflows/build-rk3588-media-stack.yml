@@ -101,6 +101,7 @@ jobs:
           TARGET_RUSTLIB=$(find $SYSROOT/usr/lib -type d -name "aarch64-unknown-linux-gnu" | grep rustlib | head -n 1)
           mkdir -p "$HOST_RUSTLIB"
           ln -snf "$TARGET_RUSTLIB" "$HOST_RUSTLIB/aarch64-unknown-linux-gnu"
+          # Проверка, что wayland-protocols действительно установлен в sysroot
           ls -la $SYSROOT/usr/share/pkgconfig/wayland-protocols.pc || true
 
       - name: Package Mali-G610 CSF Firmware (Panthor)
@@ -207,9 +208,9 @@ jobs:
           rm -rf /tmp/ffmpeg
           git clone --depth 1 --branch v4l2request-v3 https://code.ffmpeg.org/Kwiboo/FFmpeg.git /tmp/ffmpeg || \
             git clone --depth 1 https://code.ffmpeg.org/Kwiboo/FFmpeg.git /tmp/ffmpeg
-
+      
           FF_BASE=$(cat /tmp/ffmpeg/RELEASE 2>/dev/null | tr -d '[:space:]' | sed 's/[^0-9.].*//;s/\.*$//')
-          [ -z "$FF_BASE" ] && FF_BASE="8.1"
+          [ -z "$FF_BASE" ] && FF_BASE="8.0"
           FF_HASH=$(git -C /tmp/ffmpeg rev-parse --short HEAD)
           FF_VER="${FF_BASE}+v4l2req.${FF_HASH}"
           PKG_DIR=/tmp/pkg-ffmpeg
@@ -255,7 +256,7 @@ jobs:
             --enable-network \
             --enable-protocol=https,http,tls,tcp,hls,crypto \
             --enable-gnutls
-
+            
           make -j$(nproc)
           make DESTDIR=$SYSROOT install
           make DESTDIR=$PKG_DIR install
@@ -266,15 +267,15 @@ jobs:
           Version: ${FF_VER}-1rk3588
           Architecture: arm64
           Maintainer: RK3588 Builder <builder@local>
-          Depends: libdrm2, libudev1, libdav1d7 | libdav1d6, libass9, libfreetype6, libfontconfig1, libfribidi0, libharfbuzz0b, libpulse0, libasound2t64, libvulkan1, libgnutls30t64
+          Depends: libdrm2, libudev1, libass9, libfreetype6, libfontconfig1, libfribidi0, libharfbuzz0b, libpulse0, libasound2t64, libvulkan1, libgnutls30t64
           Provides: ffmpeg, libavcodec-dev, libavformat-dev, libavutil-dev, libswscale-dev, libswresample-dev, libavcodec62, libavformat62, libavutil60, libswscale9, libswresample6, libavfilter11, libavdevice62
           Replaces: ffmpeg, libavcodec62, libavformat62, libavutil60, libswscale9, libswresample6, libavfilter11, libavdevice62
           Breaks: ffmpeg, libavcodec62, libavformat62, libavutil60, libswscale9, libswresample6, libavfilter11, libavdevice62
-          Description: FFmpeg with V4L2-Request stateless hardware video decoding and libdav1d for RK3588
+          Description: FFmpeg with V4L2-Request stateless hardware video decoding for RK3588
           EOF
           dpkg-deb --build --root-owner-group "$PKG_DIR" "$DEB_OUT/ffmpeg-rk3588_${FF_VER}_arm64.deb"
 
-      - name: Build MPV (system prefix + PR 14690 v4l2request + wrapper script for /opt Mesa)
+      - name: Build MPV (system prefix + wrapper script for /opt Mesa)
         run: |
           rm -rf /tmp/mpv
           git clone --depth 1 --branch v0.41.0 https://github.com/mpv-player/mpv.git /tmp/mpv
@@ -283,7 +284,7 @@ jobs:
           git apply -v /tmp/pr14690.patch
           MPV_BASE="0.41.0"
           MPV_HASH=$(git -C /tmp/mpv rev-parse --short HEAD | tr -d '[:space:]')
-          MPV_VER="${MPV_BASE}+v4l2req.${MPV_HASH}"
+          MPV_VER="${MPV_BASE}+git${MPV_HASH}"
           PKG_DIR=/tmp/pkg-mpv
 
           meson setup /tmp/mpv/build /tmp/mpv \
@@ -324,10 +325,10 @@ jobs:
 
           mkdir -p $PKG_DIR/etc/mpv
           cat <<EOF > $PKG_DIR/etc/mpv/mpv.conf
-          hwdec=v4l2request-copy
-          hwdec-codecs=all
+          hwdec=v4l2request
           vo=gpu-next
           gpu-api=opengl
+          profile=fast
           #hls-bitrate=max
           #cache=yes
           #demuxer-max-bytes=150MiB
@@ -347,7 +348,7 @@ jobs:
           Depends: mesa-rk3588-opt, ffmpeg-rk3588, libluajit-5.1-2t64 | libluajit-5.1-2, libplacebo360 | libplacebo349 | libplacebo338, libdisplay-info3, libxpresent1, libdrm2, libwayland-client0, libx11-6, libxss1, libxext6, libxinerama1, libxrandr2, libxcursor1, libxi6, libpipewire-0.3-0t64, libpulse0, libasound2t64, libvulkan1
           Provides: mpv, libmpv2
           Replaces: mpv
-          Description: MPV media player with V4L2-Request patch (wrapper uses Mesa from /opt/mesa-rk3588)
+          Description: MPV media player (wrapper uses Mesa from /opt/mesa-rk3588, GNOME uses system Mesa)
           EOF
           dpkg-deb --build --root-owner-group "$PKG_DIR" "$DEB_OUT/mpv-rk3588_${MPV_VER}_arm64.deb"
 
