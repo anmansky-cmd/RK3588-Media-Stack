@@ -282,6 +282,7 @@ jobs:
           cd /tmp/mpv
           curl -fL --retry 3 "https://github.com/mpv-player/mpv/pull/14690.patch" -o /tmp/pr14690.patch
           git apply -v /tmp/pr14690.patch
+          cd "$OLDPWD"
           MPV_BASE="0.41.0"
           MPV_HASH=$(git -C /tmp/mpv rev-parse --short HEAD | tr -d '[:space:]')
           MPV_VER="${MPV_BASE}+git${MPV_HASH}"
