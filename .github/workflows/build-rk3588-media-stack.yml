@@ -333,17 +333,21 @@ jobs:
           MESA_PREFIX=/opt/mesa-rk3588
           export LD_LIBRARY_PATH="$MESA_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           export LIBGL_DRIVERS_PATH="$MESA_PREFIX/lib/dri"
-          export VK_ICD_FILENAMES="$MESA_PREFIX/share/vulkan/icd.d/panfrost_icd.cortex-a76.json"
+          ICD_JSON=$(ls "$MESA_PREFIX/share/vulkan/icd.d/"panfrost_icd*.json 2>/dev/null | head -n 1)
+          if [ -n "$ICD_JSON" ]; then
+            export VK_ICD_FILENAMES="$ICD_JSON"
+            export VK_DRIVER_FILES="$ICD_JSON"
+          fi
           exec /usr/bin/mpv "$@"
           WRAPPER
           chmod 755 $PKG_DIR/usr/local/bin/mpv-rk3588
 
           mkdir -p $PKG_DIR/etc/mpv
           cat <<EOF > $PKG_DIR/etc/mpv/mpv.conf
-          hwdec=v4l2request
+          hwdec=v4l2request-copy
+          hwdec-codecs=all
           vo=gpu-next
           gpu-api=opengl
-          profile=fast
           EOF
 
           mkdir -p $PKG_DIR/DEBIAN
