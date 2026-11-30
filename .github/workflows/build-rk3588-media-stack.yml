@@ -278,8 +278,8 @@ jobs:
           rm -rf /tmp/mpv
           # Клонируем ветку philipl с уже применённым патчем (план Б),
           # либо официальную v0.41.0 и пробуем применить PR 14690.
-          git clone --depth 1 --branch v4l2request https://github.com/philipl/mpv.git /tmp/mpv || \
-            git clone --depth 1 --branch v0.41.0 https://github.com/mpv-player/mpv.git /tmp/mpv
+          # git clone --depth 1 --branch v4l2request https://github.com/philipl/mpv.git /tmp/mpv || \
+          git clone --depth 1 --branch v0.41.0 https://github.com/mpv-player/mpv.git /tmp/mpv
 
           # КОПИРУЕМ cross-file в /tmp/mpv, чтобы meson setup его нашёл
           cp rk3588-ubuntu2610.ini /tmp/mpv/
