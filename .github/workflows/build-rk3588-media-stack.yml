@@ -183,7 +183,6 @@ jobs:
             -Dgles2=enabled \
             -Dopengl=true \
             -Degl=enabled \
-            -Degl-drm=enable \
             -Dgbm=enabled \
             -Dllvm=disabled \
             -Dmesa-clc=system \
