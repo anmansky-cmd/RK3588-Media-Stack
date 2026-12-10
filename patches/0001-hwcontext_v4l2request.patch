@@ -1,0 +1,31 @@
+From d0e6b07ad84022fa214734e214ed1eebeebce782 Mon Sep 17 00:00:00 2001
+From: Erik <erik@apption.com>
+Date: Mon, 3 Aug 2026 23:26:47 -0400
+Subject: [PATCH] tentative addition of RK3588S pixel format
+
+---
+ libavutil/hwcontext_v4l2request.c | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/libavutil/hwcontext_v4l2request.c b/libavutil/hwcontext_v4l2request.c
+index b6633d9081..212d6876f5 100644
+--- a/libavutil/hwcontext_v4l2request.c
++++ b/libavutil/hwcontext_v4l2request.c
+@@ -69,8 +69,17 @@ static const struct {
+ #if defined(V4L2_PIX_FMT_NV12_32L32)
+     { V4L2_PIX_FMT_NV12_32L32, AV_PIX_FMT_YUV420P, DRM_FORMAT_NV12, DRM_FORMAT_MOD_ALLWINNER_TILED, 8 },
+ #endif
++#if defined(V4L2_PIX_FMT_NV12_4L4) && defined(DRM_FORMAT_MOD_VIVANTE_TILED)
++    { V4L2_PIX_FMT_NV12_4L4, AV_PIX_FMT_YUV420P, DRM_FORMAT_NV12, DRM_FORMAT_MOD_VIVANTE_TILED, 8 },
++#endif
+ #if defined(V4L2_PIX_FMT_NV15) && defined(DRM_FORMAT_NV15)
+     { V4L2_PIX_FMT_NV15, AV_PIX_FMT_YUV420P10, DRM_FORMAT_NV15, DRM_FORMAT_MOD_LINEAR, 10 },
++#endif
++#if defined(V4L2_PIX_FMT_NV15_4L4) && defined(DRM_FORMAT_NV15) && defined(DRM_FORMAT_MOD_VIVANTE_TILED)
++    { V4L2_PIX_FMT_NV15_4L4, AV_PIX_FMT_YUV420P10, DRM_FORMAT_NV15, DRM_FORMAT_MOD_VIVANTE_TILED, 10 },
++#endif
++#if defined(V4L2_PIX_FMT_P010_4L4) && defined(DRM_FORMAT_P010) && defined(DRM_FORMAT_MOD_VIVANTE_TILED)
++    { V4L2_PIX_FMT_P010_4L4, AV_PIX_FMT_P010, DRM_FORMAT_P010, DRM_FORMAT_MOD_VIVANTE_TILED, 10 },
+ #endif
+     { V4L2_PIX_FMT_NV16, AV_PIX_FMT_NV16, DRM_FORMAT_NV16, DRM_FORMAT_MOD_LINEAR, 8 },
+ #if defined(V4L2_PIX_FMT_NV20) && defined(DRM_FORMAT_NV20)
