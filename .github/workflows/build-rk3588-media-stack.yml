@@ -198,7 +198,7 @@ jobs:
           Version: ${MESA_VER}-1rk3588
           Architecture: arm64
           Maintainer: RK3588 Builder <builder@local>
-          Depends: firmware-mali-rk3588, libdrm2, libwayland-client0, libwayland-server0, libexpat1, zlib1g, libzstd1, libvulkan1
+          Depends: firmware-mali-rk3588, libdrm2, libwayland-client0, libwayland-server0, libexpat1, zlib1g, libzstd1, libvulkan1, libluajit-5.1-2
           Description: Mesa 27.0.0 (Panfrost/Panthor) installed in /opt/mesa-rk3588 for RK3588 media stack
           EOF
           dpkg-deb --build --root-owner-group "$PKG_DIR" "$DEB_OUT/mesa-rk3588-opt_${MESA_VER}_arm64.deb"
