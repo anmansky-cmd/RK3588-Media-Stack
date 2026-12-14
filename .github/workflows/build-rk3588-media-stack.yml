@@ -317,6 +317,8 @@ jobs:
             echo "=== Ветка philipl/mpv уже содержит v4l2request патч ==="
           fi
 
+          PKG_CONFIG_SYSROOT_DIR=$SYSROOT \
+          PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib/aarch64-linux-gnu/pkgconfig:$SYSROOT/usr/share/pkgconfig \
           meson setup /tmp/mpv/build /tmp/mpv \
             --cross-file /tmp/mpv/rk3588-ubuntu2610.ini \
             --prefix=/usr \
@@ -324,7 +326,6 @@ jobs:
             --buildtype=release \
             -Dgpl=true \
             -Dlibmpv=true \
-            -Dlua=luajit \
             -Ddrm=enabled \
             -Dgbm=enabled \
             -Degl-drm=enabled \
