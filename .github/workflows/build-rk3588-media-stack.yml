@@ -33,7 +33,7 @@ jobs:
             pkg-config mmdebstrap qemu-user qemu-user-binfmt \
             rustc cargo llvm-dev libclang-dev libclc-22-dev \
             libdrm-dev libvulkan-dev libelf-dev libdecor-0-dev \
-            meson ninja-build python3-mako python3-yaml glslang-tools \
+            meson ninja-build python3-mako python3-yaml glslang-tools libluajit-5.1-dev \
             wayland-protocols libwayland-bin flex bison git cmake nasm dpkg-dev curl ca-certificates patch
           DEBIAN_FRONTEND=noninteractive apt-get install -y spirv-tools-dev || \
             DEBIAN_FRONTEND=noninteractive apt-get install -y libspirv-tools-dev
@@ -184,6 +184,7 @@ jobs:
             -Dopengl=true \
             -Degl=enabled \
             -Dgbm=enabled \
+            -Dlua=luajit \
             -Dllvm=disabled \
             -Dmesa-clc=system \
             -Dprecomp-compiler=system \
