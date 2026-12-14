@@ -357,7 +357,7 @@ jobs:
 
           mkdir -p $PKG_DIR/etc/mpv
           cat <<EOF > $PKG_DIR/etc/mpv/mpv.conf
-          hwdec=v4l2request-copy
+          hwdec=v4l2request
           hwdec-codecs=all
           vo=gpu-next
           gpu-api=opengl
