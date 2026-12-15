@@ -97,14 +97,10 @@ jobs:
             --include=linux-libc-dev,libc6-dev,libstd-rust-dev,libdrm-dev,libdisplay-info-dev,libudev-dev,libwayland-dev,libwayland-egl-backend-dev,libx11-dev,libxext-dev,libxfixes-dev,libxpresent-dev,libxcb-glx0-dev,libxcb-shm0-dev,libx11-xcb-dev,libxcb-dri2-0-dev,libxcb-dri3-dev,libxcb-present-dev,libxshmfence-dev,libxxf86vm-dev,libxrandr-dev,libelf-dev,libexpat1-dev,zlib1g-dev,libzstd-dev,libass-dev,libfreetype-dev,libfontconfig-dev,libfribidi-dev,libharfbuzz-dev,libplacebo-dev,libvulkan-dev,libpulse-dev,libasound2-dev,libpipewire-0.3-dev,libsdl2-dev,libluajit-5.1-dev,wayland-protocols,libgnutls28-dev,libogg-dev,libvorbis-dev,libtheora-dev,libfdk-aac-dev,libopus-dev,libdav1d-dev \
             $UBUNTU_CODENAME $SYSROOT http://ports.ubuntu.com/ubuntu-ports
 
-          echo "=== Добавление источника security и установка linux-libc-dev 7.3.0-10.10 ==="
-          echo "deb http://security.ubuntu.com/ubuntu stonking-security main" >> $SYSROOT/etc/apt/sources.list
+          echo "=== Добавление источника stonking-updates и установка linux-libc-dev ==="
+          echo "deb http://ports.ubuntu.com/ubuntu-ports stonking-updates main" >> $SYSROOT/etc/apt/sources.list
           chroot $SYSROOT apt-get update
-          chroot $SYSROOT apt-get install -y linux-libc-dev=7.3.0-10.10
-
-          echo "=== Принудительная установка linux-libc-dev 7.3.0-10.10 ==="
-          chroot $SYSROOT apt-get update
-          chroot $SYSROOT apt-get install -y linux-libc-dev=7.3.0-10.10
+          chroot $SYSROOT apt-get install -y linux-libc-dev
 
           echo "=== Версия linux-libc-dev в sysroot ==="
           chroot $SYSROOT dpkg -l linux-libc-dev 2>/dev/null || \
