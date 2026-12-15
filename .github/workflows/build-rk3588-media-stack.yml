@@ -207,6 +207,10 @@ jobs:
           rm -rf /tmp/ffmpeg
           git clone --depth 1 --branch v4l2request-v3 https://code.ffmpeg.org/Kwiboo/FFmpeg.git /tmp/ffmpeg || \
             git clone --depth 1 https://code.ffmpeg.org/Kwiboo/FFmpeg.git /tmp/ffmpeg
+          
+          git -C /tmp/ffmpeg log --oneline -5
+          ls /tmp/ffmpeg/libavcodec/v4l2_request_av1.c
+            
           # PATCH_DIR="$GITHUB_WORKSPACE/patches"
           # if [ -d "$PATCH_DIR" ]; then
           #  for patch in "$PATCH_DIR"/*.patch "$PATCH_DIR"/*.diff; do
@@ -225,6 +229,23 @@ jobs:
           FF_HASH=$(git -C /tmp/ffmpeg rev-parse --short HEAD)
           FF_VER="${FF_BASE}+v4l2req.${FF_HASH}"
           PKG_DIR=/tmp/pkg-ffmpeg
+
+          cd /tmp/ffmpeg
+
+          echo "=== Проверка заголовков ядра в sysroot ==="
+          if grep -q "V4L2_CID_STATELESS_AV1_SEQUENCE" \
+              "$SYSROOT/usr/include/linux/videodev2.h" 2>/dev/null; then
+            echo "OK: V4L2_CID_STATELESS_AV1_SEQUENCE найден"
+          else
+            echo "!!! ВНИМАНИЕ: V4L2_CID_STATELESS_AV1_SEQUENCE НЕ найден — AV1 v4l2request не соберётся"
+          fi
+          grep -n "V4L2_CID_STATELESS_VP9" \
+              "$SYSROOT/usr/include/linux/videodev2.h" 2>/dev/null || \
+            echo "!!! ВНИМАНИЕ: V4L2_CID_STATELESS_VP9 НЕ найден — VP9 v4l2request не соберётся"
+
+          echo "=== Проверка исходников FFmpeg на наличие av1/vp9 v4l2request ==="
+          ls -la libavcodec/v4l2_request_av1.c libavcodec/v4l2_request_vp9.c 2>/dev/null || \
+            echo "!!! Файлы v4l2_request_av1.c / v4l2_request_vp9.c отсутствуют — возможно, клонировалась не та ветка"
 
           cd /tmp/ffmpeg
           PKG_CONFIG_SYSROOT_DIR=$SYSROOT \
