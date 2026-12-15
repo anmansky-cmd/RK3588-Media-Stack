@@ -112,6 +112,15 @@ jobs:
           grep -c "V4L2_CID_STATELESS_VP9" $SYSROOT/usr/include/linux/v4l2-controls.h || \
             echo "VP9 CID отсутствует"
 
+          # Ключевое исправление: делаем макросы v4l2-controls.h видимыми через videodev2.h
+          echo "=== Добавление include v4l2-controls.h в videodev2.h ==="
+          if ! grep -q "v4l2-controls.h" $SYSROOT/usr/include/linux/videodev2.h; then
+            echo '#include <linux/v4l2-controls.h>' >> $SYSROOT/usr/include/linux/videodev2.h
+            echo "Include добавлен"
+          else
+            echo "Include уже присутствует"
+          fi
+
           find $SYSROOT -lname '/*' -exec sh -c 'ln -snf "$SYSROOT$(readlink "$1")" "$1"' _ {} \;
           HOST_RUSTLIB="$(rustc --print sysroot)/lib/rustlib"
           TARGET_RUSTLIB=$(find $SYSROOT/usr/lib -type d -name "aarch64-unknown-linux-gnu" | grep rustlib | head -n 1)
@@ -299,6 +308,9 @@ jobs:
           echo "=== Проверка включённых V4L2REQUEST hwaccel ==="
           grep -E "CONFIG_(AV1|VP9|H264|HEVC)_V4L2REQUEST" config.h || \
             echo "!!! Ни один V4L2REQUEST hwaccel не включён"
+
+          echo "=== Диагностика v4l2_request в config.log ==="
+          grep -A 10 "v4l2_request" ffbuild/config.log | head -40 || true
 
           make -j$(nproc)
           make DESTDIR=$SYSROOT install
