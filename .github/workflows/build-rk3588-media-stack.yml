@@ -94,7 +94,7 @@ jobs:
           mkdir -p $SYSROOT $DEB_OUT
           mmdebstrap --arch=arm64 --variant=minbase \
             --components=main,universe \
-            --include=linux-libc-dev,libc6-dev,libstd-rust-dev,libdrm-dev,libdisplay-info-dev,libudev-dev,libwayland-dev,libwayland-egl-backend-dev,libx11-dev,libxext-dev,libxfixes-dev,libxpresent-dev,libxcb-glx0-dev,libxcb-shm0-dev,libx11-xcb-dev,libxcb-dri2-0-dev,libxcb-dri3-dev,libxcb-present-dev,libxshmfence-dev,libxxf86vm-dev,libxrandr-dev,libelf-dev,libexpat1-dev,zlib1g-dev,libzstd-dev,libass-dev,libfreetype-dev,libfontconfig-dev,libfribidi-dev,libharfbuzz-dev,libplacebo-dev,libvulkan-dev,libpulse-dev,libasound2-dev,libpipewire-0.3-dev,libsdl2-dev,libluajit-5.1-dev,wayland-protocols,libgnutls28-dev,libogg-dev,libvorbis-dev,libtheora-dev,libfdk-aac-dev,libopus-dev,libdav1d-dev \
+            --include=linux-libc-dev,libc6-dev,libstd-rust-dev,libdrm-dev,libdisplay-info-dev,libudev-dev,libwayland-dev,libwayland-egl-backend-dev,libx11-dev,libxext-dev,libxfixes-dev,libxpresent-dev,libxcb-glx0-dev,libxcb-shm0-dev,libx11-xcb-dev,libxcb-dri2-0-dev,libxcb-dri3-dev,libxcb-present-dev,libxshmfence-dev,libxxf86vm-dev,libxrandr-dev,libelf-dev,libexpat1-dev,zlib1g-dev,libzstd-dev,libass-dev,libfreetype-dev,libfontconfig-dev,libfribidi-dev,libharfbuzz-dev,libplacebo-dev,libvulkan-dev,libpulse-dev,libasound2-dev,libpipewire-0.3-dev,libsdl2-dev,libluajit-5.1-dev,wayland-protocols,libgnutls28-dev,libunistring-dev,libogg-dev,libvorbis-dev,libtheora-dev,libfdk-aac-dev,libopus-dev,libdav1d-dev \
             $UBUNTU_CODENAME $SYSROOT http://ports.ubuntu.com/ubuntu-ports
 
           echo "=== Добавление источника stonking-updates и установка linux-libc-dev ==="
@@ -106,9 +106,12 @@ jobs:
           chroot $SYSROOT dpkg -l linux-libc-dev 2>/dev/null || \
             grep -m1 "linux-libc-dev" $SYSROOT/var/lib/dpkg/status
 
-          grep -c "V4L2_CID_STATELESS_AV1_SEQUENCE" $SYSROOT/usr/include/linux/v4l2-controls.h
-          grep -c "V4L2_CID_STATELESS_VP9" $SYSROOT/usr/include/linux/v4l2-controls.h
-          
+          echo "=== Проверка AV1/VP9 uAPI в v4l2-controls.h ==="
+          grep -c "V4L2_CID_STATELESS_AV1_SEQUENCE" $SYSROOT/usr/include/linux/v4l2-controls.h || \
+            echo "AV1 CID отсутствует"
+          grep -c "V4L2_CID_STATELESS_VP9" $SYSROOT/usr/include/linux/v4l2-controls.h || \
+            echo "VP9 CID отсутствует"
+
           find $SYSROOT -lname '/*' -exec sh -c 'ln -snf "$SYSROOT$(readlink "$1")" "$1"' _ {} \;
           HOST_RUSTLIB="$(rustc --print sysroot)/lib/rustlib"
           TARGET_RUSTLIB=$(find $SYSROOT/usr/lib -type d -name "aarch64-unknown-linux-gnu" | grep rustlib | head -n 1)
@@ -224,19 +227,6 @@ jobs:
           git -C /tmp/ffmpeg log --oneline -5
           ls /tmp/ffmpeg/libavcodec/v4l2_request_av1.c
             
-          # PATCH_DIR="$GITHUB_WORKSPACE/patches"
-          # if [ -d "$PATCH_DIR" ]; then
-          #  for patch in "$PATCH_DIR"/*.patch "$PATCH_DIR"/*.diff; do
-          #    [ -e "$patch" ] || continue
-          #    echo "Checking patch: $(basename "$patch")"
-          #    if git -C /tmp/ffmpeg apply --check --forward "$patch" 2>/dev/null; then
-          #     echo "Applying patch: $(basename "$patch")"
-          #      git -C /tmp/ffmpeg apply --verbose "$patch"
-          #    else
-          #      echo "Skipping patch (already applied or not applicable): $(basename "$patch")"
-          #    fi
-          #  done
-          # fi
           FF_BASE=$(cat /tmp/ffmpeg/RELEASE 2>/dev/null | tr -d '[:space:]' | sed 's/[^0-9.].*//;s/\.*$//')
           [ -z "$FF_BASE" ] && FF_BASE="8.0"
           FF_HASH=$(git -C /tmp/ffmpeg rev-parse --short HEAD)
@@ -245,29 +235,28 @@ jobs:
 
           cd /tmp/ffmpeg
 
-          echo "=== Проверка заголовков ядра в sysroot ==="
+          echo "=== Проверка заголовков ядра в sysroot (v4l2-controls.h) ==="
           if grep -q "V4L2_CID_STATELESS_AV1_SEQUENCE" \
-              "$SYSROOT/usr/include/linux/videodev2.h" 2>/dev/null; then
+              "$SYSROOT/usr/include/linux/v4l2-controls.h" 2>/dev/null; then
             echo "OK: V4L2_CID_STATELESS_AV1_SEQUENCE найден"
           else
             echo "!!! ВНИМАНИЕ: V4L2_CID_STATELESS_AV1_SEQUENCE НЕ найден — AV1 v4l2request не соберётся"
           fi
           grep -n "V4L2_CID_STATELESS_VP9" \
-              "$SYSROOT/usr/include/linux/videodev2.h" 2>/dev/null || \
+              "$SYSROOT/usr/include/linux/v4l2-controls.h" 2>/dev/null || \
             echo "!!! ВНИМАНИЕ: V4L2_CID_STATELESS_VP9 НЕ найден — VP9 v4l2request не соберётся"
 
           echo "=== Проверка исходников FFmpeg на наличие av1/vp9 v4l2request ==="
           ls -la libavcodec/v4l2_request_av1.c libavcodec/v4l2_request_vp9.c 2>/dev/null || \
             echo "!!! Файлы v4l2_request_av1.c / v4l2_request_vp9.c отсутствуют — возможно, клонировалась не та ветка"
 
-          cd /tmp/ffmpeg
+          echo "=== Проверка gnutls.pc в sysroot ==="
+          ls -la $SYSROOT/usr/lib/aarch64-linux-gnu/pkgconfig/gnutls.pc || \
+            find $SYSROOT -name "gnutls.pc"
+
+          PKG_CONFIG_PATH="" \
           PKG_CONFIG_SYSROOT_DIR=$SYSROOT \
           PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib/aarch64-linux-gnu/pkgconfig:$SYSROOT/usr/share/pkgconfig \
-
-           echo "=== Проверка включённых V4L2REQUEST hwaccel ==="
-          grep -E "CONFIG_(AV1|VP9|H264|HEVC)_V4L2REQUEST" config.h || \
-            echo "!!! Ни один V4L2REQUEST hwaccel не включён"  
-          
           ./configure \
             --prefix=/usr \
             --libdir=/usr/lib/aarch64-linux-gnu \
@@ -332,12 +321,8 @@ jobs:
       - name: Build MPV (with v4l2request patch + wrapper for /opt Mesa)
         run: |
           rm -rf /tmp/mpv
-          # Клонируем ветку philipl с уже применённым патчем (план Б),
-          # либо официальную v0.41.0 и пробуем применить PR 14690.
-          # git clone --depth 1 --branch v4l2request https://github.com/philipl/mpv.git /tmp/mpv || \
           git clone --depth 1 --branch v0.41.0 https://github.com/mpv-player/mpv.git /tmp/mpv
 
-          # КОПИРУЕМ cross-file в /tmp/mpv, чтобы meson setup его нашёл
           cp rk3588-ubuntu2610.ini /tmp/mpv/
 
           cd /tmp/mpv
@@ -346,7 +331,6 @@ jobs:
           MPV_VER="${MPV_BASE}+git${MPV_HASH}"
           PKG_DIR=/tmp/pkg-mpv
 
-          # Если это официальная ветка (без патча) — пробуем применить PR 14690
           if ! grep -q "ra_hwdec_v4l2request" video/out/gpu/hwdec.c 2>/dev/null; then
             echo "=== Патч не обнаружен, пробуем применить PR 14690 ==="
             curl -L -o /tmp/mpv-v4l2request.patch \
@@ -382,8 +366,6 @@ jobs:
             -Dalsa=enabled
           meson compile -C /tmp/mpv/build
           DESTDIR=$PKG_DIR meson install -C /tmp/mpv/build
-
-          # ... остальное без изменений (обёртка, mpv.conf, control, dpkg-deb)
 
           mkdir -p $PKG_DIR/usr/local/bin
           cat <<'WRAPPER' > $PKG_DIR/usr/local/bin/mpv-rk3588
