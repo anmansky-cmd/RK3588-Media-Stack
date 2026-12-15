@@ -284,7 +284,7 @@ jobs:
             --target-os=linux \
             --sysroot=$SYSROOT \
             --pkg-config=/usr/bin/pkg-config \
-            --extra-cflags="-O2 -mcpu=cortex-a76.cortex-a55" \
+            --extra-cflags="-O2 -mcpu=cortex-a76.cortex-a55 --sysroot=$SYSROOT" \
             --enable-gpl \
             --enable-nonfree \
             --enable-version3 \
