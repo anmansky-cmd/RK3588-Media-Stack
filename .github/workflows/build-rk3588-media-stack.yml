@@ -307,6 +307,10 @@ jobs:
             --enable-protocol=https,http,tls,tcp,hls,crypto \
             --enable-gnutls
 
+          echo "=== Проверка включённых V4L2REQUEST hwaccel ==="
+          grep -E "CONFIG_(AV1|VP9|H264|HEVC)_V4L2REQUEST" config.h || \
+            echo "!!! Ни один V4L2REQUEST hwaccel не включён"
+
           make -j$(nproc)
           make DESTDIR=$SYSROOT install
           make DESTDIR=$PKG_DIR install
