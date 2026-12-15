@@ -244,6 +244,11 @@ jobs:
 
           cd /tmp/ffmpeg
 
+          echo "=== Патч configure: добавляем v4l2-controls.h в проверки AV1/VP9 ==="
+          sed -i 's|check_cc av1_v4l2_request linux/videodev2.h|check_cc av1_v4l2_request "linux/videodev2.h linux/v4l2-controls.h"|' configure
+          sed -i 's|check_cc vp9_v4l2_request linux/videodev2.h|check_cc vp9_v4l2_request "linux/videodev2.h linux/v4l2-controls.h"|' configure
+          grep -n "av1_v4l2_request\|vp9_v4l2_request" configure | head -10
+
           echo "=== Проверка заголовков ядра в sysroot (v4l2-controls.h) ==="
           if grep -q "V4L2_CID_STATELESS_AV1_SEQUENCE" \
               "$SYSROOT/usr/include/linux/v4l2-controls.h" 2>/dev/null; then
@@ -310,7 +315,7 @@ jobs:
             echo "!!! Ни один V4L2REQUEST hwaccel не включён"
 
           echo "=== Диагностика v4l2_request в config.log ==="
-          grep -A 10 "v4l2_request" ffbuild/config.log | head -40 || true
+          grep -E "v4l2_request|v4l2_timeval_to_ns|v4l2_m2m_hold_capture_buf|libdrm|libudev" ffbuild/config.log | head -40 || true
 
           make -j$(nproc)
           make DESTDIR=$SYSROOT install
