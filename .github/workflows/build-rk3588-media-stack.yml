@@ -263,6 +263,11 @@ jobs:
           cd /tmp/ffmpeg
           PKG_CONFIG_SYSROOT_DIR=$SYSROOT \
           PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib/aarch64-linux-gnu/pkgconfig:$SYSROOT/usr/share/pkgconfig \
+
+           echo "=== Проверка включённых V4L2REQUEST hwaccel ==="
+          grep -E "CONFIG_(AV1|VP9|H264|HEVC)_V4L2REQUEST" config.h || \
+            echo "!!! Ни один V4L2REQUEST hwaccel не включён"  
+          
           ./configure \
             --prefix=/usr \
             --libdir=/usr/lib/aarch64-linux-gnu \
