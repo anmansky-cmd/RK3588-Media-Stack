@@ -105,11 +105,9 @@ jobs:
           echo "=== Версия linux-libc-dev в sysroot ==="
           chroot $SYSROOT dpkg -l linux-libc-dev 2>/dev/null || \
             grep -m1 "linux-libc-dev" $SYSROOT/var/lib/dpkg/status
-          echo "=== Проверка AV1/VP9 uAPI ==="
-          grep -c "V4L2_CID_STATELESS_AV1_SEQUENCE" $SYSROOT/usr/include/linux/videodev2.h 2>/dev/null || \
-            echo "AV1 CID всё ещё отсутствует"
-          grep -c "V4L2_CID_STATELESS_VP9" $SYSROOT/usr/include/linux/videodev2.h 2>/dev/null || \
-            echo "VP9 CID всё ещё отсутствует"
+
+          grep -c "V4L2_CID_STATELESS_AV1_SEQUENCE" $SYSROOT/usr/include/linux/v4l2-controls.h
+          grep -c "V4L2_CID_STATELESS_VP9" $SYSROOT/usr/include/linux/v4l2-controls.h
           
           find $SYSROOT -lname '/*' -exec sh -c 'ln -snf "$SYSROOT$(readlink "$1")" "$1"' _ {} \;
           HOST_RUSTLIB="$(rustc --print sysroot)/lib/rustlib"
