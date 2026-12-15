@@ -112,14 +112,13 @@ jobs:
           grep -c "V4L2_CID_STATELESS_VP9" $SYSROOT/usr/include/linux/v4l2-controls.h || \
             echo "VP9 CID отсутствует"
 
-          # Ключевое исправление: делаем макросы v4l2-controls.h видимыми через videodev2.h
-          echo "=== Добавление include v4l2-controls.h в videodev2.h ==="
-          if ! grep -q "v4l2-controls.h" $SYSROOT/usr/include/linux/videodev2.h; then
-            echo '#include <linux/v4l2-controls.h>' >> $SYSROOT/usr/include/linux/videodev2.h
-            echo "Include добавлен"
-          else
-            echo "Include уже присутствует"
-          fi
+          # Создаём совместимый заголовок, который включает оба файла.
+          # Используется через --extra-cflags="-include linux/v4l2-compat.h" в FFmpeg.
+          echo "=== Создание /usr/include/linux/v4l2-compat.h ==="
+          cat > $SYSROOT/usr/include/linux/v4l2-compat.h <<'EOF'
+          #include <linux/videodev2.h>
+          #include <linux/v4l2-controls.h>
+          EOF
 
           find $SYSROOT -lname '/*' -exec sh -c 'ln -snf "$SYSROOT$(readlink "$1")" "$1"' _ {} \;
           HOST_RUSTLIB="$(rustc --print sysroot)/lib/rustlib"
@@ -244,11 +243,6 @@ jobs:
 
           cd /tmp/ffmpeg
 
-          echo "=== Патч configure: добавляем v4l2-controls.h в проверки AV1/VP9 ==="
-          sed -i 's|check_cc av1_v4l2_request linux/videodev2.h|check_cc av1_v4l2_request "linux/videodev2.h linux/v4l2-controls.h"|' configure
-          sed -i 's|check_cc vp9_v4l2_request linux/videodev2.h|check_cc vp9_v4l2_request "linux/videodev2.h linux/v4l2-controls.h"|' configure
-          grep -n "av1_v4l2_request\|vp9_v4l2_request" configure | head -10
-
           echo "=== Проверка заголовков ядра в sysroot (v4l2-controls.h) ==="
           if grep -q "V4L2_CID_STATELESS_AV1_SEQUENCE" \
               "$SYSROOT/usr/include/linux/v4l2-controls.h" 2>/dev/null; then
@@ -268,6 +262,10 @@ jobs:
           ls -la $SYSROOT/usr/lib/aarch64-linux-gnu/pkgconfig/gnutls.pc || \
             find $SYSROOT -name "gnutls.pc"
 
+          echo "=== Проверка v4l2-compat.h (для -include) ==="
+          ls -la $SYSROOT/usr/include/linux/v4l2-compat.h || \
+            echo "!!! v4l2-compat.h отсутствует — проверьте шаг sysroot"
+
           PKG_CONFIG_PATH="" \
           PKG_CONFIG_SYSROOT_DIR=$SYSROOT \
           PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib/aarch64-linux-gnu/pkgconfig:$SYSROOT/usr/share/pkgconfig \
@@ -281,7 +279,7 @@ jobs:
             --target-os=linux \
             --sysroot=$SYSROOT \
             --pkg-config=/usr/bin/pkg-config \
-            --extra-cflags="-O2 -mcpu=cortex-a76.cortex-a55" \
+            --extra-cflags="-O2 -mcpu=cortex-a76.cortex-a55 -include linux/v4l2-compat.h" \
             --enable-gpl \
             --enable-nonfree \
             --enable-version3 \
