@@ -294,8 +294,8 @@ jobs:
             --enable-libdrm \
             --enable-v4l2-m2m \
             --enable-v4l2-request \
-            --enable-hwaccel=h264_v4l2request,hevc_v4l2request,vp9_v4l2request,av1_v4l2request \
             --enable-libdav1d \
+            --enable-hwaccel=av1_v4l2request,h264_v4l2request,hevc_v4l2request,vp9_v4l2request,vp8_v4l2request,mpeg2_v4l2request \
             --enable-libudev \
             --enable-libass \
             --enable-libfreetype \
