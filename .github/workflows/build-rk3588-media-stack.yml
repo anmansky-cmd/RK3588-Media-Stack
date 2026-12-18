@@ -210,7 +210,6 @@ jobs:
             -Dgbm=enabled \
             -Dllvm=disabled \
             -Dmesa-clc=system \
-            -Djavascript=enabled \
             -Dprecomp-compiler=system \
             -Dglx=dri
           meson compile -C /tmp/mesa/build
@@ -382,6 +381,7 @@ jobs:
             -Dvulkan=enabled \
             -Dv4l2request=enabled \
             -Dlua=luajit \
+            -Djavascript=enabled \
             -Dpipewire=enabled \
             -Dpulse=enabled \
             -Dalsa=enabled
