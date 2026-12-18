@@ -296,6 +296,7 @@ jobs:
             --enable-v4l2-request \
             --enable-libdav1d \
             --enable-hwaccel=av1_v4l2request,h264_v4l2request,hevc_v4l2request,vp9_v4l2request,vp8_v4l2request,mpeg2_v4l2request \
+            --enable-decoder=av1,h264,hevc,vp9,vp8,mpeg2video \
             --enable-libudev \
             --enable-libass \
             --enable-libfreetype \
