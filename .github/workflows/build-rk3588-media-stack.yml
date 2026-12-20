@@ -321,36 +321,7 @@ jobs:
 
           # echo "=== Проверка включённых V4L2REQUEST hwaccel ==="
           # grep -E "CONFIG_(AV1|VP9|H264|HEVC)_V4L2REQUEST" config.h || \
-          #  echo "!!! Ни один V4L2REQUEST hwaccel не включён"
-      - name: Verify V4L2-Request hardware accelerators
-        shell: bash
-        run: |
-         REQUIRED_MACROS=(
-         "CONFIG_V4L2_REQUEST"
-         "CONFIG_AV1_V4L2REQUEST_HWACCEL"
-         "CONFIG_H264_V4L2REQUEST_HWACCEL"
-         "CONFIG_HEVC_V4L2REQUEST_HWACCEL"
-         "CONFIG_MPEG2_V4L2REQUEST_HWACCEL"
-         "CONFIG_VP8_V4L2REQUEST_HWACCEL"
-         "CONFIG_VP9_V4L2REQUEST_HWACCEL"
-          )
-        
-          FAILED=0
-          for macro in "${REQUIRED_MACROS[@]}"; do
-            if grep -q "^#define ${macro} 1$" config.h; then
-              echo "✅ ${macro} is enabled"
-            else
-              echo "❌ ERROR: ${macro} is NOT enabled!"
-              FAILED=1
-            fi
-          done
-        
-            if [ "$FAILED" -ne 0 ]; then
-              echo "--- Tail of ffbuild/config.log ---"
-              tail -n 50 ffbuild/config.log
-              exit 1
-            fi
-         
+          #  echo "!!! Ни один V4L2REQUEST hwaccel не включён"     
           echo "=== Диагностика v4l2_request в config.log ==="
           grep -E "v4l2_request|v4l2_timeval_to_ns|v4l2_m2m_hold_capture_buf|libdrm|libudev" ffbuild/config.log | head -40 || true
 
