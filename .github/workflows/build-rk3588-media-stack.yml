@@ -229,7 +229,7 @@ jobs:
       - name: Build FFmpeg (V4L2-Request) — system prefix
         run: |
           rm -rf /tmp/ffmpeg
-          git clone --depth 1 --branch rk3588-fixes-v2 https://ffmpeg.org /tmp/ffmpeg
+          git clone --depth 1 --branch rk3588-fixes-v2 https://code.ffmpeg.org/aguegu/FFmpeg.git /tmp/ffmpeg
           # git clone --depth 1 --branch v4l2request-v3 https://code.ffmpeg.org/Kwiboo/FFmpeg.git /tmp/ffmpeg # || \
           #  git clone --depth 1 https://code.ffmpeg.org/Kwiboo/FFmpeg.git /tmp/ffmpeg
           
