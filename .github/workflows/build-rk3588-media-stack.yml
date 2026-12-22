@@ -229,8 +229,8 @@ jobs:
       - name: Build FFmpeg (V4L2-Request) — system prefix
         run: |
           rm -rf /tmp/ffmpeg
-          git clone --depth 1 --branch v4l2request-v3 https://code.ffmpeg.org/Kwiboo/FFmpeg.git /tmp/ffmpeg || \
-            git clone --depth 1 https://code.ffmpeg.org/Kwiboo/FFmpeg.git /tmp/ffmpeg
+          git clone --depth 1 --branch v4l2request-v3 https://code.ffmpeg.org/Kwiboo/FFmpeg.git /tmp/ffmpeg # || \
+          #  git clone --depth 1 https://code.ffmpeg.org/Kwiboo/FFmpeg.git /tmp/ffmpeg
           
           git -C /tmp/ffmpeg log --oneline -5
           ls /tmp/ffmpeg/libavcodec/v4l2_request_av1.c
