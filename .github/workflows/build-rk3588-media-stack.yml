@@ -315,6 +315,13 @@ jobs:
             --enable-libtheora \
             --enable-libfdk-aac \
             --enable-libopus \
+            --enable-decoder=ac3,eac3 \
+            --enable-demuxer=ac3,eac3 \
+            --enable-parser=ac3 \
+            --enable-decoder=aac,aac_fixed \
+            --enable-demuxer=aac \
+            --enable-parser=aac \
+            --enable-demuxer=matroska,mov,mpegts \
             --enable-vulkan \
             --enable-network \
             --enable-protocol=https,http,tls,tcp,hls,crypto \
